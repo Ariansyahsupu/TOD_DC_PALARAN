@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warehouse Performance Hub - KPI Non-Staff</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #F3F4F6;
+            color: #0F172A;
+        }
+
+        .card-shadow {
+            box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.03), 0 0 3px rgba(15, 23, 42, 0.04);
+        }
+
+        .input-premium {
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            transition: all 0.2s ease;
+        }
+        .input-premium:hover {
+            border-color: #CBD5E1;
+        }
+        .input-premium:focus {
+            background-color: #FFFFFF;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; }
+        }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Freeze first column in Dashboard Table */
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            background-color: white;
+            z-index: 10;
+            border-right: 1px solid #E2E8F0;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 no-print">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="toggleView('input')">
+                <div class="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center shadow-md shadow-blue-600/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm font-extrabold tracking-tight text-slate-900">PERFORMANCE<span class="text-blue-600">HUB</span></h1>
+                    <p class="text-[10px] text-slate-500 font-medium tracking-wide">Warehouse Operations</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button onclick="toggleView('dashboard')" class="bg-indigo-50 text-indigo-600 border border-indigo-100 hover:bg-indigo-600 hover:text-white px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                    Live Monitoring Dashboard
+                </button>
+                <button onclick="window.print()" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-blue-600 px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    Print Report
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- AREA INPUT -->
+    <div id="viewInputArea" class="block">
+        <main class="max-w-7xl mx-auto mt-8 px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 mb-20">
+            <!-- Input Column -->
+            <div class="lg:col-span-8 space-y-8 no-print">
+                <!-- Quick Entry Card -->
+                <section class="bg-white rounded-2xl card-shadow border border-slate-200 overflow-hidden">
+                    <div class="px-8 py-5 border-b border-slate-100 flex justify-between items-center bg-white">
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2 uppercase tracking-wide">
+                            Pencatatan Harian
+                        </h2>
+                        <input type="date" id="inputDate" class="input-premium text-xs font-bold rounded-lg px-3 py-2 cursor-pointer">
+                    </div>
+
+                    <div class="p-8 space-y-8">
+                        <!-- User & Behavior Meta -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-slate-50/50 rounded-xl border border-slate-100">
+                            <div class="space-y-2">
+                                <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Pilih Karyawan</label>
+                                <select id="userSelector" class="w-full input-premium p-2.5 rounded-lg text-sm font-semibold text-slate-800 cursor-pointer">
+                                    <option value="">-- Pilih Karyawan --</option>
+                                    <option value="1021095">Ari Faunda Widodo (1021095)</option>
+                                    <option value="1013522">Fathikin (1013522)</option>
+                                    <option value="1015861">Slamet Riyadi (1015861)</option>
+                                    <option value="1022013">Ardi Sutantiyo (1022013)</option>
+                                    <option value="1015972">Maulana Itsnal (1015972)</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Kehadiran</label>
+                                    <select id="isHadir" class="w-full input-premium p-2.5 rounded-lg text-sm font-bold text-slate-800 cursor-pointer">
+                                        <option value="1" class="text-emerald-600">Hadir</option>
+                                        <option value="0" class="text-red-600">Absen</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Kedisiplinan</label>
+                                    <select id="dailyDisc" class="w-full input-premium p-2.5 rounded-lg text-sm font-bold text-slate-800 cursor-pointer">
+                                        <option value="NORMAL">Normal</option>
+                                        <option value="PC">Ada PC</option>
+                                        <option value="SP">Ada SP</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TOD Input Groups (Slider Mode) -->
+                        <div id="todSlider" class="space-y-0 relative">
+                            <!-- TOD 1 -->
+                            <div id="todStep1" class="tod-step block relative p-6 rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow">
+                                <div class="absolute top-0 left-0 w-1 h-full bg-blue-500 rounded-l-xl"></div>
+                                <div class="mb-5 flex justify-between items-center">
+                                    <h3 class="text-slate-800 font-bold text-xs uppercase tracking-wider">TOD Receiving (1)</h3>
+                                    <span class="text-[10px] font-semibold text-slate-400">Langkah 1 dari 5</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Receiving</label><div class="flex gap-2"><input type="number" id="rec_1_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="rec_1_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Update Binning</label><div class="flex gap-2"><input type="number" id="rec_2_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="rec_2_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Stock Opname</label><div class="flex gap-2"><input type="number" id="rec_3_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="rec_3_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Durasi Proses</label><div class="flex gap-2"><input type="number" id="rec_4_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="rec_4_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5 col-span-2"><label class="text-[10px] text-slate-500 font-semibold uppercase">STO GR Site Pengirim</label><div class="flex gap-2"><input type="number" id="rec_5_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="rec_5_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                </div>
+                                <div class="mt-6 flex justify-end border-t border-slate-100 pt-4">
+                                    <button type="button" onclick="setTodStep(2)" class="bg-blue-50 text-blue-600 px-4 py-2 rounded-lg text-xs font-bold hover:bg-blue-100 transition flex items-center gap-2">Selanjutnya: TOD Issuing <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg></button>
+                                </div>
+                            </div>
+
+                            <!-- TOD 2 -->
+                            <div id="todStep2" class="tod-step hidden relative p-6 rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow">
+                                <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500 rounded-l-xl"></div>
+                                <div class="mb-5 flex justify-between items-center">
+                                    <h3 class="text-slate-800 font-bold text-xs uppercase tracking-wider">TOD Issuing (2)</h3>
+                                    <span class="text-[10px] font-semibold text-slate-400">Langkah 2 dari 5</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Issuing</label><div class="flex gap-2"><input type="number" id="iss_1_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="iss_1_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">GR Part Damage</label><div class="flex gap-2"><input type="number" id="iss_2_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="iss_2_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Stock Opname</label><div class="flex gap-2"><input type="number" id="iss_3_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="iss_3_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                </div>
+                                <div class="mt-6 flex justify-between border-t border-slate-100 pt-4">
+                                    <button type="button" onclick="setTodStep(1)" class="bg-slate-50 text-slate-500 px-4 py-2 rounded-lg text-xs font-bold hover:bg-slate-100 transition flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg> Kembali</button>
+                                    <button type="button" onclick="setTodStep(3)" class="bg-emerald-50 text-emerald-600 px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-100 transition flex items-center gap-2">Selanjutnya: TOD Inventory <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg></button>
+                                </div>
+                            </div>
+
+                            <!-- TOD 3 -->
+                            <div id="todStep3" class="tod-step hidden relative p-6 rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow">
+                                <div class="absolute top-0 left-0 w-1 h-full bg-amber-500 rounded-l-xl"></div>
+                                <div class="mb-5 flex justify-between items-center">
+                                    <h3 class="text-slate-800 font-bold text-xs uppercase tracking-wider">TOD Inventory (3)</h3>
+                                    <span class="text-[10px] font-semibold text-slate-400">Langkah 3 dari 5</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Stock Opname</label><div class="flex gap-2"><input type="number" id="inv_1_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="inv_1_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Under Stock</label><div class="flex gap-2"><input type="number" id="inv_2_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="inv_2_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Over Stock</label><div class="flex gap-2"><input type="number" id="inv_3_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="inv_3_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Kalibrasi Min-Max</label><div class="flex gap-2"><input type="number" id="inv_4_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="inv_4_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Update SAP</label><div class="flex gap-2"><input type="number" id="inv_5_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="inv_5_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Audit Binning</label><div class="flex gap-2"><input type="number" id="inv_6_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="inv_6_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                </div>
+                                <div class="mt-6 flex justify-between border-t border-slate-100 pt-4">
+                                    <button type="button" onclick="setTodStep(2)" class="bg-slate-50 text-slate-500 px-4 py-2 rounded-lg text-xs font-bold hover:bg-slate-100 transition flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg> Kembali</button>
+                                    <button type="button" onclick="setTodStep(4)" class="bg-amber-50 text-amber-600 px-4 py-2 rounded-lg text-xs font-bold hover:bg-amber-100 transition flex items-center gap-2">Selanjutnya: TOD WMS <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg></button>
+                                </div>
+                            </div>
+
+                            <!-- TOD 4 -->
+                            <div id="todStep4" class="tod-step hidden relative p-6 rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow">
+                                <div class="absolute top-0 left-0 w-1 h-full bg-purple-500 rounded-l-xl"></div>
+                                <div class="mb-5 flex justify-between items-center">
+                                    <h3 class="text-slate-800 font-bold text-xs uppercase tracking-wider">TOD WMS (4)</h3>
+                                    <span class="text-[10px] font-semibold text-slate-400">Langkah 4 dari 5</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Inbound Del.</label><div class="flex gap-2"><input type="number" id="wms_1_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="wms_1_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">GR Form Inb.</label><div class="flex gap-2"><input type="number" id="wms_2_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="wms_2_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Confirm TO GR</label><div class="flex gap-2"><input type="number" id="wms_3_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="wms_3_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">Plan Binning</label><div class="flex gap-2"><input type="number" id="wms_4_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="wms_4_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">GI Part Damage</label><div class="flex gap-2"><input type="number" id="wms_5_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="wms_5_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5"><label class="text-[10px] text-slate-500 font-semibold uppercase">STO GI</label><div class="flex gap-2"><input type="number" id="wms_6_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="wms_6_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                    <div class="space-y-1.5 col-span-2"><label class="text-[10px] text-slate-500 font-semibold uppercase">GR Site Penerima</label><div class="flex gap-2"><input type="number" id="wms_7_p" placeholder="Plan" class="w-full input-premium text-xs p-2 rounded-md"><input type="number" id="wms_7_a" placeholder="Act" class="w-full input-premium text-xs p-2 rounded-md"></div></div>
+                                </div>
+                                <div class="mt-6 flex justify-between border-t border-slate-100 pt-4">
+                                    <button type="button" onclick="setTodStep(3)" class="bg-slate-50 text-slate-500 px-4 py-2 rounded-lg text-xs font-bold hover:bg-slate-100 transition flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg> Kembali</button>
+                                    <button type="button" onclick="setTodStep(5)" class="bg-purple-50 text-purple-600 px-4 py-2 rounded-lg text-xs font-bold hover:bg-purple-100 transition flex items-center gap-2">Selesai (Isi Behavior) <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg></button>
+                                </div>
+                            </div>
+
+                            <!-- TOD 5 (Behavior & Safety) -->
+                            <div id="todStep5" class="tod-step hidden relative p-6 rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow">
+                                <div class="absolute top-0 left-0 w-1 h-full bg-slate-800 rounded-l-xl"></div>
+                                <div class="mb-5 flex justify-between items-center">
+                                    <h3 class="text-slate-800 font-bold text-xs uppercase tracking-wider">Perilaku & Safety</h3>
+                                    <span class="text-[10px] font-semibold text-slate-400">Langkah 5 dari 5</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-6 pt-2">
+                                    <div class="space-y-2">
+                                        <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Safety (Green Card)</label>
+                                        <input type="number" id="dailyGC" value="0" placeholder="Jml. GC" class="w-full input-premium p-3 rounded-lg text-sm font-bold text-slate-800 transition-all">
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Improvement (SS)</label>
+                                        <input type="number" id="dailySS" value="0" placeholder="Jml. SS" class="w-full input-premium p-3 rounded-lg text-sm font-bold text-slate-800 transition-all">
+                                    </div>
+                                </div>
+                                <div class="mt-8 flex justify-start border-t border-slate-100 pt-4">
+                                    <button type="button" onclick="setTodStep(4)" class="bg-slate-50 text-slate-500 px-4 py-2 rounded-lg text-xs font-bold hover:bg-slate-100 transition flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg> Kembali ke TOD WMS</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4">
+                            <button onclick="saveDailyEntry()" class="w-full bg-slate-900 text-white font-bold py-4 rounded-xl hover:bg-blue-600 active:scale-[0.99] transition-all duration-200 shadow-md flex items-center justify-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                                </svg>
+                                SUBMIT
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Activity Log -->
+                <section class="bg-white rounded-2xl card-shadow border border-slate-200 overflow-hidden">
+                    <div class="px-8 py-5 border-b border-slate-100 flex justify-between items-center bg-white">
+                        <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wide">Log Aktivitas Tim</h3>
+                        <span id="entryCount" class="text-[10px] font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-md border border-slate-200">0 ENTRIES</span>
+                    </div>
+                    <div class="overflow-x-auto custom-scrollbar max-h-[400px]">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-slate-200">
+                                <tr>
+                                    <th class="px-8 py-4">Karyawan</th>
+                                    <th class="px-4 py-4">Tanggal</th>
+                                    <th class="px-4 py-4 text-center">REC %</th>
+                                    <th class="px-4 py-4 text-center">ISS %</th>
+                                    <th class="px-4 py-4 text-center">Status</th>
+                                    <th class="px-8 py-4 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyBody" class="text-sm font-medium text-slate-700 divide-y divide-slate-100 bg-white">
+                                <!-- JS Population -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Sidebar / Analytics -->
+            <div class="lg:col-span-4 space-y-6">
+                
+                <div class="sticky top-24 space-y-6">
+                    <!-- Score Card (Premium Dark Widget) -->
+                    <div class="bg-slate-900 rounded-2xl p-8 text-white shadow-xl relative overflow-hidden border border-slate-800">
+                        <div class="absolute top-0 right-0 p-6 opacity-5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-32 w-32" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                        </div>
+                        
+                        <div class="relative z-10 space-y-6">
+                            <div class="space-y-1.5">
+                                <label class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Tampilan Data</label>
+                                <select id="dashboardFilter" onchange="updateDashboard()" class="w-full bg-slate-800/50 border border-slate-700 rounded-lg text-xs p-2.5 text-slate-200 font-semibold outline-none focus:border-blue-500 transition-colors">
+                                    <option value="ALL">Rata-Rata Seluruh Tim</option>
+                                    <option value="1021095">Ari Faunda Widodo</option>
+                                    <option value="1013522">Fathikin</option>
+                                    <option value="1015861">Slamet Riyadi</option>
+                                    <option value="1022013">Ardi Sutantiyo</option>
+                                    <option value="1015972">Maulana Itsnal</option>
+                                </select>
+                            </div>
+
+                            <div class="pt-4 border-t border-slate-800">
+                                <p class="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-2">Estimasi Nilai Akhir</p>
+                                <div class="flex items-baseline gap-1">
+                                    <span id="monthlyFinalScore" class="text-6xl font-extrabold tracking-tight">0.0</span>
+                                    <span class="text-xl font-bold text-slate-500">%</span>
+                                </div>
+                            </div>
+
+                            <div id="gradeBadge" class="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-800 rounded-md text-[10px] font-bold text-slate-300 uppercase tracking-wide border border-slate-700">
+                                Menunggu Data
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Target Configuration -->
+                    <div class="bg-white p-6 rounded-2xl card-shadow border border-slate-200">
+                        <h3 class="text-[11px] font-bold text-slate-800 uppercase mb-4 tracking-wide border-b border-slate-100 pb-3">Pengaturan Target</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1.5">
+                                <label class="text-[10px] font-semibold text-slate-500 uppercase">Hari Kerja (HK)</label>
+                                <input type="number" id="monthlyHK" value="28" disabled class="w-full bg-slate-50 border border-slate-100 p-2.5 rounded-lg text-sm font-bold text-slate-400 cursor-not-allowed">
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="text-[10px] font-semibold text-slate-500 uppercase">Target Hadir</label>
+                                <div class="w-full bg-slate-50 border border-slate-100 p-2.5 rounded-lg text-sm font-bold text-slate-400 cursor-not-allowed">98%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Analytics -->
+                    <div class="bg-white p-6 rounded-2xl card-shadow border border-slate-200">
+                        <h3 class="text-[11px] font-bold text-slate-800 uppercase mb-6 tracking-wide border-b border-slate-100 pb-3 flex justify-between">
+                            Komposisi Penilaian <span class="text-slate-400 font-medium">(Bobot)</span>
+                        </h3>
+                        <div class="space-y-5" id="summaryBars">
+                            <!-- Bars by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- AREA LIVE MONITORING DASHBOARD (BARU) -->
+    <div id="viewDashboardArea" class="hidden">
+        <main class="max-w-7xl mx-auto mt-8 px-6 mb-20">
+            <div class="bg-white rounded-3xl card-shadow border border-slate-200 overflow-hidden">
+                <!-- Dashboard Header & Controls -->
+                <div class="bg-slate-900 px-8 py-8 text-white relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-8 opacity-10">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-48 w-48" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" /></svg>
+                    </div>
+                    <div class="relative z-10">
+                        <h2 class="text-3xl font-extrabold tracking-tight mb-2">Executive Performance Dashboard</h2>
+                        <p class="text-slate-400 text-sm mb-8">Data ditarik secara langsung (Live) dari Google Sheets Database</p>
+                        
+                        <div class="flex flex-wrap gap-4 items-end">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Tipe Breakdown</label>
+                                <select id="dashPeriodType" onchange="loadDashboardData()" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-lg px-4 py-2.5 outline-none focus:border-blue-500 font-semibold cursor-pointer min-w-[160px]">
+                                    <option value="BULAN">Per Bulan (Jan - Des)</option>
+                                    <option value="MINGGU">Per Minggu (Bulan Terpilih)</option>
+                                    <option value="HARI">Per Hari (Bulan Terpilih)</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Pilih Bulan</label>
+                                <select id="dashMonthSelect" onchange="loadDashboardData()" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-lg px-4 py-2.5 outline-none focus:border-blue-500 font-semibold cursor-pointer min-w-[160px]">
+                                    <option value="ALL">-- Berlaku untuk Minggu/Hari --</option>
+                                    <option value="1">Januari</option>
+                                    <option value="2">Februari</option>
+                                    <option value="3">Maret</option>
+                                    <option value="4">April</option>
+                                    <option value="5">Mei</option>
+                                    <option value="6">Juni</option>
+                                    <option value="7">Juli</option>
+                                    <option value="8">Agustus</option>
+                                    <option value="9">September</option>
+                                    <option value="10">Oktober</option>
+                                    <option value="11">November</option>
+                                    <option value="12">Desember</option>
+                                </select>
+                            </div>
+                            <div class="flex gap-3">
+                                <button onclick="toggleView('input')" class="bg-slate-700 hover:bg-slate-600 text-white px-6 py-2.5 rounded-lg text-sm font-bold transition-all shadow-lg flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                                    Kembali
+                                </button>
+                                <button onclick="loadDashboardData()" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2.5 rounded-lg text-sm font-bold transition-all shadow-lg flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                                    Refresh Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Table Content -->
+                <div class="p-0 overflow-x-auto custom-scrollbar relative">
+                    <div id="dashLoader" class="hidden p-12 text-center text-slate-400 font-bold">
+                        <svg class="animate-spin h-8 w-8 mx-auto mb-4 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        Menarik data dari Google Sheets...
+                    </div>
+                    
+                    <table class="w-full text-left border-collapse min-w-max" id="dashTable">
+                        <thead id="dashTableHead" class="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-200">
+                            <!-- Generated via JS -->
+                        </thead>
+                        <tbody id="dashTableBody" class="text-sm font-semibold text-slate-800 divide-y divide-slate-100">
+                            <!-- Generated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Professional Print View -->
+    <div class="hidden print-only p-12 bg-white min-h-screen">
+        <div class="border-b-2 border-slate-900 pb-6 flex justify-between items-end mb-10">
+            <div>
+                <h1 class="text-2xl font-extrabold text-slate-900 uppercase tracking-tight mb-1">Performance Report</h1>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Warehouse Non-Staff Operations</p>
+            </div>
+            <div class="text-right space-y-1">
+                <p class="text-sm font-bold text-slate-900 uppercase" id="printDateRange">MONTH YEAR</p>
+                <p class="text-[10px] text-slate-400 uppercase font-medium">Generated System Document</p>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-3 gap-6 mb-10">
+            <div class="col-span-2 bg-slate-50 border border-slate-200 p-5 rounded-lg">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Nama Karyawan</span>
+                        <span class="text-base font-bold text-slate-900" id="printName">-</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase block mb-1">NIK/ID</span>
+                        <span class="text-base font-bold text-slate-900" id="printID">-</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-900 p-5 rounded-lg text-center text-white flex flex-col justify-center">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Total KPI Score</span>
+                <span class="text-3xl font-extrabold" id="printFinalScore">0.0%</span>
+            </div>
+        </div>
+
+        <table class="w-full text-xs text-left mb-16 border-collapse">
+            <thead>
+                <tr class="bg-slate-100 border-y border-slate-300">
+                    <th class="p-3 font-bold text-slate-800 uppercase">Faktor Penilaian</th>
+                    <th class="p-3 text-center font-bold text-slate-800 uppercase w-24">Bobot</th>
+                    <th class="p-3 text-center font-bold text-slate-800 uppercase w-32">Pencapaian</th>
+                    <th class="p-3 text-center font-bold text-slate-800 uppercase w-32">Skor Akhir</th>
+                </tr>
+            </thead>
+            <tbody id="printTableBody" class="font-medium text-slate-700 divide-y divide-slate-200">
+                <!-- Data -->
+            </tbody>
+        </table>
+
+        <div class="grid grid-cols-3 gap-16 mt-24 text-center">
+            <div class="space-y-16">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Dibuat Oleh,</p>
+                <p class="font-bold text-slate-900 border-t border-slate-400 pt-2 text-xs" id="printSignatureName">NAMA KARYAWAN</p>
+            </div>
+            <div class="space-y-16">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Diperiksa Oleh,</p>
+                <p class="font-bold text-slate-500 border-t border-slate-300 pt-2 text-xs">Group Leader</p>
+            </div>
+            <div class="space-y-16">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Disetujui Oleh,</p>
+                <p class="font-bold text-slate-500 border-t border-slate-300 pt-2 text-xs">Section Head</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT -->
+    <script>
+        const employees = {
+            "1021095": "Ari Faunda Widodo",
+            "1013522": "Fathikin",
+            "1015861": "Slamet Riyadi",
+            "1022013": "Ardi Sutantiyo",
+            "1015972": "Maulana Itsnal"
+        };
+        const empNames = Object.values(employees);
+
+        let kpiDataStore = JSON.parse(localStorage.getItem('kpi_v3_data')) || [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('inputDate').value = today;
+            updateDashboard();
+        });
+
+        // Toggle View: Input vs Dashboard
+        function toggleView(view) {
+            if(view === 'dashboard') {
+                document.getElementById('viewInputArea').classList.add('hidden');
+                document.getElementById('viewDashboardArea').classList.remove('hidden');
+                loadDashboardData();
+            } else {
+                document.getElementById('viewDashboardArea').classList.add('hidden');
+                document.getElementById('viewInputArea').classList.remove('hidden');
+            }
+        }
+
+        // ====== FUNGSI INPUT PENCATATAN HARIAN (TIDAK ADA YANG DIUBAH) ======
+        function saveDailyEntry() {
+            const userId = document.getElementById('userSelector').value;
+            const date = document.getElementById('inputDate').value;
+
+            if (!userId) return alert('Silahkan pilih nama karyawan.');
+            
+            const entry = {
+                id: Date.now(),
+                userId: userId,
+                userName: employees[userId],
+                date: date,
+                rec: calculateSectionAvg(['rec_1_p', 'rec_1_a', 'rec_2_p', 'rec_2_a', 'rec_3_p', 'rec_3_a', 'rec_4_p', 'rec_4_a', 'rec_5_p', 'rec_5_a']),
+                iss: calculateSectionAvg(['iss_1_p', 'iss_1_a', 'iss_2_p', 'iss_2_a', 'iss_3_p', 'iss_3_a']),
+                inv: calculateSectionAvg(['inv_1_p', 'inv_1_a', 'inv_2_p', 'inv_2_a', 'inv_3_p', 'inv_3_a', 'inv_4_p', 'inv_4_a', 'inv_5_p', 'inv_5_a', 'inv_6_p', 'inv_6_a']),
+                wms: calculateSectionAvg(['wms_1_p', 'wms_1_a', 'wms_2_p', 'wms_2_a', 'wms_3_p', 'wms_3_a', 'wms_4_p', 'wms_4_a', 'wms_5_p', 'wms_5_a', 'wms_6_p', 'wms_6_a', 'wms_7_p', 'wms_7_a']),
+                hadir: parseInt(document.getElementById('isHadir').value),
+                disc: document.getElementById('dailyDisc').value,
+                gc: parseInt(document.getElementById('dailyGC').value) || 0,
+                ss: parseInt(document.getElementById('dailySS').value) || 0
+            };
+
+            const existingIdx = kpiDataStore.findIndex(e => e.date === date && e.userId === userId);
+            if (existingIdx !== -1) {
+                if (!confirm(`Data ${entry.userName} untuk tanggal ini sudah ada. Perbarui?`)) return;
+                kpiDataStore[existingIdx] = entry;
+            } else {
+                kpiDataStore.push(entry);
+            }
+
+            // --- INTEGRASI GOOGLE APPS SCRIPT ---
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbwb3GZqiBXNr-8WnyoHnVS_FSPY9mPi9bCZiQ1HYx8KIgqC5AWV8oYmSrpqtR9wP7eM/exec'; 
+            const formData = new FormData();
+            formData.append('userId', entry.userId);
+            formData.append('userName', entry.userName);
+            formData.append('date', entry.date);
+            formData.append('rec', entry.rec.toFixed(2));
+            formData.append('iss', entry.iss.toFixed(2));
+            formData.append('inv', entry.inv.toFixed(2));
+            formData.append('wms', entry.wms.toFixed(2));
+            formData.append('hadir', entry.hadir ? 'Hadir' : 'Absen');
+            formData.append('disc', entry.disc);
+            formData.append('gc', entry.gc);
+            formData.append('ss', entry.ss);
+
+            fetch(scriptURL, { method: 'POST', body: formData })
+                .then(response => console.log('Sukses terkirim ke Google Sheets'))
+                .catch(error => console.error('Gagal mengirim ke Google Sheets:', error.message));
+            // --- END INTEGRASI ---
+
+            localStorage.setItem('kpi_v3_data', JSON.stringify(kpiDataStore));
+            updateDashboard();
+            resetInputs();
+        }
+
+        function calculateSectionAvg(ids) {
+            let total = 0, count = 0;
+            for(let i=0; i<ids.length; i+=2) {
+                const p = parseFloat(document.getElementById(ids[i]).value) || 0;
+                const a = parseFloat(document.getElementById(ids[i+1]).value) || 0;
+                if(p > 0) { total += Math.min((a/p)*100, 100); count++; }
+            }
+            return count > 0 ? total/count : 0;
+        }
+
+        function updateDashboard() {
+            const filter = document.getElementById('dashboardFilter').value;
+            const filteredData = filter === 'ALL' ? kpiDataStore : kpiDataStore.filter(e => e.userId === filter);
+            
+            filteredData.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+            const count = filteredData.length || 1;
+            const avgRec = filteredData.reduce((s,e) => s + e.rec, 0) / count;
+            const avgIss = filteredData.reduce((s,e) => s + e.iss, 0) / count;
+            const avgInv = filteredData.reduce((s,e) => s + e.inv, 0) / count;
+            const avgWms = filteredData.reduce((s,e) => s + e.wms, 0) / count;
+            const totalHadir = filteredData.reduce((s,e) => s + e.hadir, 0);
+            const totalGC = filteredData.reduce((s,e) => s + e.gc, 0);
+            const totalSS = filteredData.reduce((s,e) => s + e.ss, 0);
+
+            let discScore = 100;
+            if (filter !== 'ALL') {
+                const hasSP = filteredData.some(e => e.disc === 'SP');
+                const pcCount = filteredData.filter(e => e.disc === 'PC').length;
+                if (hasSP) discScore = 0;
+                else if (pcCount === 1) discScore = 50;
+                else if (pcCount > 1) discScore = 0;
+            }
+
+            const hk = parseFloat(document.getElementById('monthlyHK').value) || 28;
+            const effectiveHK = filter === 'ALL' ? hk * 5 : hk;
+            const attPerc = (totalHadir / effectiveHK) * 100;
+            const attScore = attPerc >= 98 ? 100 : (attPerc / 98) * 100;
+
+            const safetyScore = Math.min((totalGC / (filter === 'ALL' ? 20 : 4)) * 100, 125);
+            const ssScore = Math.min((totalSS / (filter === 'ALL' ? 5 : 1)) * 100, 200);
+
+            const final = (avgRec*0.175) + (avgIss*0.175) + (avgInv*0.175) + (avgWms*0.175) + (discScore*0.15) + (attScore*0.05) + (Math.min(safetyScore,100)*0.05) + (Math.min(ssScore,100)*0.05);
+
+            document.getElementById('monthlyFinalScore').innerText = final.toFixed(1);
+            document.getElementById('entryCount').innerText = `${filteredData.length} Entri`;
+            
+            const badge = document.getElementById('gradeBadge');
+            if (filteredData.length === 0) {
+                badge.className = "inline-flex items-center gap-2 px-3 py-1.5 bg-slate-800 rounded-md text-[10px] font-bold text-slate-400 uppercase tracking-wide border border-slate-700";
+                badge.innerHTML = `Menunggu Data`;
+            } else {
+                const isExcel = final >= 90;
+                badge.className = `inline-flex items-center gap-1.5 px-3 py-1.5 ${isExcel ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'} rounded-md text-[10px] font-bold tracking-wide uppercase border`;
+                badge.innerHTML = `<span class="w-1.5 h-1.5 ${isExcel ? 'bg-emerald-400' : 'bg-blue-400'} rounded-full"></span>${final >= 90 ? 'Grade: Excellent' : final >= 75 ? 'Grade: Good' : 'Grade: Needs Imprv'}`;
+            }
+
+            renderBars([
+                { label: 'Receiving', val: avgRec, color: 'bg-blue-500', weight: '17.5%' },
+                { label: 'Issuing', val: avgIss, color: 'bg-emerald-500', weight: '17.5%' },
+                { label: 'Inventory', val: avgInv, color: 'bg-amber-500', weight: '17.5%' },
+                { label: 'WMS', val: avgWms, color: 'bg-purple-500', weight: '17.5%' },
+                { label: 'Kedisiplinan', val: discScore, color: 'bg-slate-700', weight: '15%' },
+                { label: 'Kehadiran', val: attPerc, color: 'bg-slate-400', weight: '5%' }
+            ]);
+
+            renderLog(filteredData);
+            updatePrint(filter, { rec: avgRec, iss: avgIss, inv: avgInv, wms: avgWms, disc: discScore, att: attPerc, attScore: attScore, safe: safetyScore, ss: ssScore, final: final });
+        }
+
+        function renderBars(data) {
+            const container = document.getElementById('summaryBars');
+            container.innerHTML = data.map(item => `
+                <div class="space-y-2">
+                    <div class="flex justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wide">
+                        <span>${item.label} <span class="ml-1 text-slate-400 font-medium">(${item.weight})</span></span>
+                        <span class="text-slate-900">${item.val.toFixed(1)}%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                        <div class="${item.color} h-full transition-all duration-1000 ease-out" style="width: ${item.val}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderLog(data) {
+            const body = document.getElementById('historyBody');
+            if (data.length === 0) {
+                body.innerHTML = '<tr><td colspan="6" class="p-10 text-center text-slate-400 italic text-sm">Belum ada riwayat pencatatan.</td></tr>';
+                return;
+            }
+            body.innerHTML = data.map(e => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-8 py-3.5">
+                        <span class="font-bold text-slate-900 block">${e.userName}</span>
+                        <span class="text-[10px] text-slate-500 font-medium tracking-wide">ID: ${e.userId}</span>
+                    </td>
+                    <td class="px-4 py-3.5 text-slate-600">${formatDate(e.date)}</td>
+                    <td class="px-4 py-3.5 text-center font-bold text-slate-800">${e.rec.toFixed(0)}%</td>
+                    <td class="px-4 py-3.5 text-center font-bold text-slate-800">${e.iss.toFixed(0)}%</td>
+                    <td class="px-4 py-3.5 text-center">${e.hadir ? '<span class="status-badge bg-emerald-50 text-emerald-600 border border-emerald-100">Hadir</span>' : '<span class="status-badge bg-red-50 text-red-600 border border-red-100">Absen</span>'}</td>
+                    <td class="px-8 py-3.5 text-right">
+                        <button onclick="deleteEntry(${e.id})" class="text-slate-300 hover:text-red-500 transition-colors" title="Hapus">
+                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline-block" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updatePrint(filter, s) {
+            const name = filter === 'ALL' ? 'Laporan Kolektif Tim' : employees[filter];
+            document.getElementById('printName').innerText = name;
+            document.getElementById('printID').innerText = filter === 'ALL' ? 'SEMUA KARYAWAN' : filter;
+            document.getElementById('printSignatureName').innerText = filter === 'ALL' ? 'Tim Warehouse' : name;
+            document.getElementById('printFinalScore').innerText = s.final.toFixed(1) + '%';
+            
+            const d = new Date();
+            document.getElementById('printDateRange').innerText = d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }).toUpperCase();
+
+            const rows = [
+                { n: "TOD Receiving 1", b: "17.5%", p: s.rec.toFixed(1) + "%", c: (s.rec * 0.175).toFixed(1) + "%" },
+                { n: "TOD Issuing 2", b: "17.5%", p: s.iss.toFixed(1) + "%", c: (s.iss * 0.175).toFixed(1) + "%" },
+                { n: "TOD Inventory 3", b: "17.5%", p: s.inv.toFixed(1) + "%", c: (s.inv * 0.175).toFixed(1) + "%" },
+                { n: "TOD WMS", b: "17.5%", p: s.wms.toFixed(1) + "%", c: (s.wms * 0.175).toFixed(1) + "%" },
+                { n: "Kedisiplinan (PC/SP)", b: "15%", p: s.disc.toFixed(1) + "%", c: (s.disc * 0.15).toFixed(1) + "%" },
+                { n: "Kehadiran (Target 98%)", b: "5%", p: s.att.toFixed(1) + "%", c: (s.attScore * 0.05).toFixed(1) + "%" },
+                { n: "Safety Accountability", b: "5%", p: s.safe.toFixed(1) + "%", c: (Math.min(s.safe,100) * 0.05).toFixed(1) + "%" },
+                { n: "Improvement Suggestion", b: "5%", p: s.ss.toFixed(1) + "%", c: (Math.min(s.ss,100) * 0.05).toFixed(1) + "%" }
+            ];
+
+            document.getElementById('printTableBody').innerHTML = rows.map(r => `
+                <tr>
+                    <td class="p-3 border-b border-slate-200">${r.n}</td>
+                    <td class="p-3 text-center border-b border-slate-200 text-slate-500">${r.b}</td>
+                    <td class="p-3 text-center border-b border-slate-200">${r.p}</td>
+                    <td class="p-3 text-center border-b border-slate-200 font-bold text-slate-900 bg-slate-50/50">${r.c}</td>
+                </tr>
+            `).join('');
+        }
+
+        function formatDate(str) {
+            const d = new Date(str);
+            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function deleteEntry(id) {
+            if(!confirm('Hapus entri data ini?')) return;
+            kpiDataStore = kpiDataStore.filter(e => e.id !== id);
+            localStorage.setItem('kpi_v3_data', JSON.stringify(kpiDataStore));
+            updateDashboard();
+        }
+
+        function clearAllData() {
+            if(!confirm('Yakin ingin menghapus seluruh database harian? Data tidak dapat dipulihkan.')) return;
+            kpiDataStore = [];
+            localStorage.setItem('kpi_v3_data', JSON.stringify(kpiDataStore));
+            updateDashboard();
+        }
+
+        function resetInputs() {
+            document.querySelectorAll('input[type="number"]').forEach(i => i.value = '');
+            document.querySelectorAll('input[type="number"][id^="daily"]').forEach(i => i.value = '0');
+            document.getElementById('dailyDisc').value = 'NORMAL';
+            document.getElementById('isHadir').value = '1';
+            setTodStep(1); 
+        }
+
+        function setTodStep(step) {
+            document.querySelectorAll('.tod-step').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            const target = document.getElementById('todStep' + step);
+            if(target) {
+                target.classList.remove('hidden');
+                target.classList.add('block');
+            }
+        }
+
+        // ====== FUNGSI LIVE DASHBOARD MONITORING DARI GOOGLE SHEETS ======
+        const csvSheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSnBa8vgZNAd7LFL_qxPGfPmcdI6lXjohS_Qt1Eie-gkzrmE1YeDH-evfG4TPu-6XADO5qLDGQl8KCA/pub?gid=1661842141&single=true&output=csv';
+
+        async function loadDashboardData() {
+            document.getElementById('dashTableHead').innerHTML = '';
+            document.getElementById('dashTableBody').innerHTML = '';
+            document.getElementById('dashLoader').classList.remove('hidden');
+
+            try {
+                const res = await fetch(csvSheetUrl);
+                const csvText = await res.text();
+                const rawData = parseCSV(csvText);
+                
+                // Process and Render Matrix
+                renderDashboardMatrix(rawData);
+            } catch (error) {
+                document.getElementById('dashLoader').innerHTML = `<span class="text-red-500">Gagal mengambil data dari Google Sheets. Pastikan akses CSV publik terbuka.</span>`;
+            }
+        }
+
+        function parseCSV(text) {
+            const lines = text.split('\n');
+            const result = [];
+            const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                const obj = {};
+                // Simple regex split for CSV handling basic quotes
+                const currentline = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                headers.forEach((h, j) => {
+                    if (currentline[j] !== undefined) obj[h] = currentline[j].replace(/^"|"$/g, '').trim();
+                });
+                result.push(obj);
+            }
+            return result;
+        }
+
+        function getISOWeekNumber(d) {
+            const date = new Date(d.getTime());
+            date.setHours(0, 0, 0, 0);
+            date.setDate(date.getDate() + 3 - (date.getDay() + 6) % 7);
+            const week1 = new Date(date.getFullYear(), 0, 4);
+            return 1 + Math.round(((date.getTime() - week1.getTime()) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
+        }
+
+        function calcScore(rows, periodType) {
+            if (!rows || rows.length === 0) return '-';
+            
+            let sumRec = 0, sumIss = 0, sumInv = 0, sumWms = 0;
+            let totalHadir = 0, totalGC = 0, totalSS = 0;
+            let pcCount = 0, hasSP = false;
+
+            rows.forEach(r => {
+                sumRec += parseFloat(r['TOD Receiving (%)']) || 0;
+                sumIss += parseFloat(r['TOD Issuing (%)']) || 0;
+                sumInv += parseFloat(r['TOD Inventory (%)']) || 0;
+                sumWms += parseFloat(r['TOD WMS (%)']) || 0;
+                
+                if(r['Kehadiran'] === 'Hadir') totalHadir++;
+                totalGC += parseInt(r['Safety (GC)']) || 0;
+                totalSS += parseInt(r['Improvement (SS)']) || 0;
+                
+                const disc = r['Kedisiplinan'] || '';
+                if(disc.toUpperCase().includes('SP')) hasSP = true;
+                if(disc.toUpperCase().includes('PC')) pcCount++;
+            });
+
+            const count = rows.length;
+            const avgRec = sumRec / count;
+            const avgIss = sumIss / count;
+            const avgInv = sumInv / count;
+            const avgWms = sumWms / count;
+
+            let discScore = 100;
+            if(hasSP) discScore = 0;
+            else if(pcCount === 1) discScore = 50;
+            else if(pcCount > 1) discScore = 0;
+
+            let targetHK = 28, targetGC = 4, targetSS = 1;
+            if (periodType === 'MINGGU') { targetHK = 7; targetGC = 1; targetSS = 0.25; }
+            if (periodType === 'HARI') { targetHK = 1; targetGC = 0.14; targetSS = 0.035; }
+
+            const attPerc = (totalHadir / targetHK) * 100;
+            const attScore = attPerc >= 98 ? 100 : (attPerc / 98) * 100;
+
+            const safetyScore = Math.min((totalGC / targetGC) * 100, 125);
+            const ssScore = Math.min((totalSS / targetSS) * 100, 200);
+
+            const final = (avgRec*0.175) + (avgIss*0.175) + (avgInv*0.175) + (avgWms*0.175) + (discScore*0.15) + (attScore*0.05) + (Math.min(safetyScore,100)*0.05) + (Math.min(ssScore,100)*0.05);
+
+            return final.toFixed(1) + '%';
+        }
+
+        function renderDashboardMatrix(rawData) {
+            const periodType = document.getElementById('dashPeriodType').value;
+            const selectedMonthStr = document.getElementById('dashMonthSelect').value;
+            
+            let columns = [];
+            let theadHTML = `<tr><th class="p-4 sticky-col min-w-[200px]">Nama Karyawan</th>`;
+            
+            // Build Matrix Columns based on Period
+            if (periodType === 'BULAN') {
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+                months.forEach((m, idx) => {
+                    columns.push({ id: idx + 1, label: m });
+                    theadHTML += `<th class="p-4 text-center">${m}</th>`;
+                });
+                theadHTML += `<th class="p-4 text-center bg-blue-50 text-blue-700">YTD Average</th></tr>`;
+            } 
+            else if (periodType === 'MINGGU') {
+                if(selectedMonthStr === 'ALL') return alert('Silahkan pilih Bulan untuk melihat detail mingguan.');
+                const mon = parseInt(selectedMonthStr);
+                // Approx 5 weeks in a month
+                for(let i=1; i<=5; i++) {
+                    columns.push({ id: `W${i}`, label: `Minggu ${i}` });
+                    theadHTML += `<th class="p-4 text-center">Minggu ${i}</th>`;
+                }
+                theadHTML += `</tr>`;
+            } 
+            else if (periodType === 'HARI') {
+                if(selectedMonthStr === 'ALL') return alert('Silahkan pilih Bulan untuk melihat detail harian.');
+                const mon = parseInt(selectedMonthStr);
+                const daysInMonth = new Date(new Date().getFullYear(), mon, 0).getDate();
+                for(let i=1; i<=daysInMonth; i++) {
+                    columns.push({ id: i, label: `${i}` });
+                    theadHTML += `<th class="p-4 text-center border-x border-slate-100">${i}</th>`;
+                }
+                theadHTML += `</tr>`;
+            }
+
+            document.getElementById('dashTableHead').innerHTML = theadHTML;
+            document.getElementById('dashLoader').classList.add('hidden');
+
+            let rowDataArray = [];
+
+            // Map data to employees and calculate overall score for ranking
+            empNames.forEach(empName => {
+                const empData = rawData.filter(r => r['Nama Karyawan'] === empName);
+                
+                let rowYtdValues = [];
+                let cellHTMLs = [];
+
+                columns.forEach(col => {
+                    let colData = [];
+                    
+                    empData.forEach(r => {
+                        const dateStr = r['Tanggal'];
+                        if(!dateStr) return;
+                        const d = new Date(dateStr);
+                        
+                        if (periodType === 'BULAN') {
+                            if(d.getMonth() + 1 === col.id) colData.push(r);
+                        } else if (periodType === 'MINGGU') {
+                            if(d.getMonth() + 1 === parseInt(selectedMonthStr)) {
+                                const weekOfM = Math.ceil(d.getDate() / 7);
+                                if(`W${weekOfM}` === col.id) colData.push(r);
+                            }
+                        } else if (periodType === 'HARI') {
+                            if(d.getMonth() + 1 === parseInt(selectedMonthStr) && d.getDate() === col.id) colData.push(r);
+                        }
+                    });
+
+                    const cellScore = calcScore(colData, periodType);
+                    const isNum = cellScore !== '-';
+                    const numVal = isNum ? parseFloat(cellScore) : 0;
+                    if(isNum) rowYtdValues.push(numVal);
+
+                    // Cell Color Coding
+                    let colorClass = 'text-slate-400';
+                    if(isNum) {
+                        if(numVal >= 90) colorClass = 'text-emerald-600 font-black';
+                        else if(numVal >= 75) colorClass = 'text-blue-600 font-bold';
+                        else colorClass = 'text-red-500 font-bold';
+                    }
+
+                    cellHTMLs.push(`<td class="p-4 text-center ${colorClass} ${periodType==='HARI'? 'border-x border-slate-100':''}">${cellScore}</td>`);
+                });
+
+                // Overall score for the displayed period to determine Rank 1, 2, 3
+                const overallScore = rowYtdValues.length > 0 ? (rowYtdValues.reduce((a,b)=>a+b, 0) / rowYtdValues.length) : -1;
+
+                let ytdHtml = '';
+                if (periodType === 'BULAN') {
+                    const ytdVal = rowYtdValues.length > 0 ? (rowYtdValues.reduce((a,b)=>a+b, 0) / rowYtdValues.length).toFixed(1) : '-';
+                    let yColor = 'text-slate-400';
+                    if(ytdVal !== '-') {
+                        const yNum = parseFloat(ytdVal);
+                        if(yNum >= 90) yColor = 'text-emerald-700';
+                        else if(yNum >= 75) yColor = 'text-blue-700';
+                        else yColor = 'text-red-600';
+                    }
+                    ytdHtml = `<td class="p-4 text-center font-black bg-blue-50 ${yColor}">${ytdVal}${ytdVal!=='-'?'%':''}</td>`;
+                }
+
+                rowDataArray.push({
+                    empName,
+                    cellHTMLs,
+                    ytdHtml,
+                    overallScore
+                });
+            });
+
+            // Sort descending based on the overall performance of the selected period
+            rowDataArray.sort((a, b) => b.overallScore - a.overallScore);
+
+            // Generate HTML with Ranking Icons
+            let tbodyHTML = '';
+            rowDataArray.forEach((row, index) => {
+                let rankIcon = '';
+                
+                // Assign rank icon only if they have actual valid data
+                if (row.overallScore > -1) {
+                    if (index === 0) {
+                        // Gold Trophy
+                        rankIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-yellow-500 drop-shadow-sm" title="Peringkat 1 Terbaik"><path fill-rule="evenodd" d="M5.166 2.621C5.239 2.209 5.584 1.906 6 1.906h12.002c.416 0 .76.303.834.715l.386 2.149c.176.98-.32 1.956-1.185 2.378l-1.396.682A4.478 4.478 0 0115.11 9.94a4.484 4.484 0 01-2.903.628L12 10.582V13h.5a3.5 3.5 0 013.5 3.5v.5A2.5 2.5 0 0113.5 19.5h-3A2.5 2.5 0 018 17v-.5A3.5 3.5 0 0111.5 13H12v-2.418l-.207-.014a4.484 4.484 0 01-2.903-.628 4.478 4.478 0 01-1.53-2.112l-1.397-.682c-.865-.422-1.36-1.398-1.184-2.378l.387-2.149zM9 5.406V3.906h6v1.5a3 3 0 01-6 0z" clip-rule="evenodd" /></svg>`;
+                    } else if (index === 1) {
+                        // Silver Medal
+                        rankIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-slate-400 drop-shadow-sm" title="Peringkat 2"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>`;
+                    } else if (index === 2) {
+                        // Bronze Medal
+                        rankIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-amber-700 drop-shadow-sm" title="Peringkat 3"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>`;
+                    }
+                }
+
+                tbodyHTML += `<tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">`;
+                tbodyHTML += `<td class="p-4 font-bold text-slate-900 sticky-col flex items-center justify-between">${row.empName} ${rankIcon}</td>`;
+                
+                row.cellHTMLs.forEach(html => tbodyHTML += html);
+                tbodyHTML += row.ytdHtml;
+                
+                tbodyHTML += `</tr>`;
+            });
+
+            document.getElementById('dashTableBody').innerHTML = tbodyHTML;
+        }
+    </script>
+</body>
+</html>
